@@ -1,0 +1,29 @@
+name: Site and station list
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: "17 3 * * *" }]
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: gunzip -k catalog/raw/*.gz && node --max-old-space-size=6000 catalog/nightly.mjs site
+      # A small weekly commit keeps GitHub from switching the nightly run off.
+      - if: github.event_name == 'schedule'
+        run: |
+          [ "$(date +%u)" = 7 ] || exit 0
+          cp site/data/version.json catalog/version.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/version.json; git commit -qm "Weekly station count" && git push -q || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

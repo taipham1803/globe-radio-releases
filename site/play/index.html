@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Globe Radio: listen to the world in your browser</title>
+<meta name="description" content="Spin the Earth at night, tap a light and hear what's on the radio there right now. Free, no account.">
+<meta name="theme-color" content="#050813">
+<meta property="og:title" content="Globe Radio: listen to the world"><meta property="og:description" content="Spin the Earth, tap a light, hear what's on the radio there right now."><meta property="og:image" content="https://taipham1803.github.io/globe-radio-releases/img/og.jpg">
+<link rel="icon" href="../img/icon.png"><link rel="apple-touch-icon" href="../img/icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-itunes-app" content="app-id=6851249859">
+<link rel="preload" href="../fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<canvas id="globe" aria-label="Globe with radio stations"></canvas><div id="labels" aria-hidden="true"></div>
+<div id="intro"><div class="ring"></div><p id="intro-t">Waking up the Earth…</p></div>
+<header id="top" hidden>
+  <a class="brand" href="../"><img src="../img/icon.png" width="34" height="34" alt="">Globe Radio</a>
+  <button id="search" class="pill"><i data-g="search"></i><span data-t="Station, city, country or style"></span><b id="count"></b></button>
+  <button id="phone" class="pill amber"><i data-g="share"></i><span data-w="phone"></span></button>
+</header>
+<div id="chips" hidden></div>
+<aside id="panel" hidden><div class="grab"></div><header><button id="p-back" class="round" hidden><i data-g="back"></i></button><h2 id="p-title"></h2><button id="p-close" class="round"><i data-g="close"></i></button></header><label id="p-find"><i data-g="search"></i><input id="q" type="search" autocomplete="off" spellcheck="false"></label><div id="p-list"></div></aside>
+<section id="deck" hidden>
+  <div class="now"><button id="n-info"><span id="n-flag">🌍</span><span class="tx"><b id="n-name"></b><small id="n-sub"></small></span></button><button id="n-heart" class="ic" hidden><i data-g="heart"></i></button><button id="n-dice" class="ic"><i data-g="dice"></i></button><button id="n-play"><i data-g="play"></i></button></div>
+  <canvas id="dial" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></canvas>
+  <nav><button data-p="surprise"><i data-g="dice"></i><span data-t="Surprise me"></span></button><button data-p="stations"><i data-g="list"></i><span data-t="Stations"></span></button><button data-p="saved"><i data-g="heart"></i><span data-t="Saved"></span></button><button data-p="look"><i data-g="wave"></i><span data-t="Look"></span></button><button data-p="phone"><i data-g="share"></i><span data-w="phoneShort"></span></button></nav>
+</section>
+<div id="toast" role="status"></div>
+<dialog id="qr"><button class="round" id="qr-x"><i data-g="close"></i></button><h2 data-w="qrTitle"></h2><div id="qr-code"></div><p data-w="qrText"></p><a id="qr-store" class="btn" href="../#get" data-w="get"></a></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

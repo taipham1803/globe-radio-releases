@@ -1,0 +1,7 @@
+site/data/stations*
+site/data/version.json
+catalog/raw/*.json
+catalog/raw/*.geojson
+catalog/raw/*.txt
+catalog/new/
+.DS_Store
