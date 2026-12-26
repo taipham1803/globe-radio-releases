@@ -29,5 +29,5 @@ b.onclick=()=>{const on=v.muted;v.muted=!on;if(on){v.currentTime=0;v.play()}b.se
 addEventListener('scroll',()=>n.classList.toggle('on',scrollY>40),{passive:true});
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}
 new IntersectionObserver(([e])=>{if(!e.isIntersecting)v.pause();else if(!matchMedia('(prefers-reduced-motion: reduce)').matches||!v.muted)v.play().catch(()=>{})}).observe(v);
-const STORE='';if(STORE){for(const i of ['get','cta'])document.getElementById(i).href=STORE;document.getElementById('cta').textContent='Download on the App Store';document.getElementById('soon').textContent='For iPhone, iPad and Apple Watch. Free to download.'}
+const STORE='https://apps.apple.com/app/id6851249859';if(STORE){for(const i of ['get','cta'])document.getElementById(i).href=STORE;document.getElementById('cta').textContent='Download on the App Store';document.getElementById('soon').textContent='For iPhone, iPad and Apple Watch. Free to download.'}
 </script></body></html>
