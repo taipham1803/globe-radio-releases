@@ -1,5 +1,6 @@
 site/data/stations*
 site/data/version.json
+site/data/health.json
 catalog/raw/*.json
 catalog/raw/*.geojson
 catalog/raw/*.txt

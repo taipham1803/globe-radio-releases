@@ -1,9 +1,11 @@
 // Fetches the open Radio Browser directory and rebuilds data/ in the given site folder.
 // If anything looks wrong, the list that is already online is kept.
+// With LOOK=1 it also tries stations and remembers the silent ones (health.mjs); without it, it uses what is remembered.
 import fs from 'node:fs';
+import { apply, look } from './health.mjs';
 globalThis.fs = fs;
 const out = process.argv[2], here = import.meta.dirname, SITE = 'https://taipham1803.github.io/globe-radio-releases/data/';
-const FILES = ['stations.bin', 'stations-web.bin', 'stations-watch.tsv', 'version.json'];
+const FILES = ['stations.bin', 'stations-web.bin', 'stations-watch.tsv', 'version.json', 'health.json'];
 
 async function list() {
   let hosts = ['de1.api.radio-browser.info', 'de2.api.radio-browser.info', 'fi1.api.radio-browser.info'];
@@ -17,12 +19,29 @@ async function list() {
   throw new Error('no directory server answered');
 }
 
+async function memory() {
+  const r = await fetch(SITE + 'health.json', { signal: AbortSignal.timeout(60000) });
+  if (r.status === 404) return { day: 0, bad: {} };
+  if (!r.ok) throw new Error(`health.json: ${r.status}`);
+  return r.json();
+}
+
 try {
+  let health = await memory();
   const removed = new Set(fs.readFileSync(`${here}/removed.txt`, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#'));
   const all = (await list()).filter((s) => !removed.has(s.stationuuid));
-  fs.writeFileSync(`${here}/raw/stations.json`, JSON.stringify(all));
+  if (process.env.LOOK === '1') {
+    try { health = await look(all, health, Math.floor(Date.now() / 86400000)); } catch (e) { console.log('::warning::stations not tried tonight:', e.message); }
+  }
+  // Stations that left the directory are forgotten.
+  const known = new Set(all.map((s) => s.stationuuid));
+  health.bad = Object.fromEntries(Object.entries(health.bad).filter(([id]) => known.has(id)));
+  const [heard, changed] = apply(all, health);
+  console.log('silent stations', changed);
+  fs.writeFileSync(`${here}/raw/stations.json`, JSON.stringify(heard));
   const { catalog } = await import('./catalog.mjs');
   fs.mkdirSync(`${here}/new`, { recursive: true });
+  fs.writeFileSync(`${here}/new/health.json`, JSON.stringify(health));
   catalog(`${here}/raw`, `${here}/raw/stations.json`, `${here}/new`);
   const v = JSON.parse(fs.readFileSync(`${here}/new/version.json`, 'utf8'));
   if (v.stations < 45000 || v.countries < 180) throw new Error(`suspicious list: ${JSON.stringify(v)}`);

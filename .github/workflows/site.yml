@@ -8,12 +8,14 @@ concurrency: { group: site, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Trying the stations takes a quarter of an hour, so a change to the pages does without it.
       - run: gunzip -k catalog/raw/*.gz && node --max-old-space-size=6000 catalog/nightly.mjs site
+        env: { LOOK: "${{ github.event_name == 'push' && '0' || '1' }}" }
       # A small weekly commit keeps GitHub from switching the nightly run off.
       - if: github.event_name == 'schedule'
         run: |
